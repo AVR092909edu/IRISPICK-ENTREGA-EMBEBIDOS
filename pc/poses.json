@@ -1,0 +1,200 @@
+{
+  "_nota": "Poses de EJEMPLO (ficticias): solo sirven para probar el armado de $PICK/$STEP y el simulador. Si existe pc/poses_calibradas.json, el secuenciador usa esas poses medidas y este archivo queda de respaldo. PALETIZAR = matriz 2x2 (celdas 00, 01, 10, 11). Ángulos en GRADOS, orden [J1 base, J2 hombro, J3 codo, J4 pitch, J5 rotación].",
+  "t_ms": 900,
+  "casillas": {
+    "1": {
+      "color": "R",
+      "d_mm": 180,
+      "tol_mm": 30,
+      "scan": [
+        5,
+        70,
+        90,
+        40,
+        90
+      ],
+      "pick_app": [
+        5,
+        82,
+        100,
+        30,
+        90
+      ],
+      "pick": [
+        5,
+        85,
+        105,
+        25,
+        90
+      ]
+    },
+    "2": {
+      "color": "G",
+      "d_mm": 180,
+      "tol_mm": 30,
+      "scan": [
+        25,
+        70,
+        90,
+        40,
+        90
+      ],
+      "pick_app": [
+        25,
+        82,
+        100,
+        30,
+        90
+      ],
+      "pick": [
+        25,
+        85,
+        105,
+        25,
+        90
+      ]
+    },
+    "3": {
+      "color": "B",
+      "d_mm": 180,
+      "tol_mm": 30,
+      "scan": [
+        45,
+        70,
+        90,
+        40,
+        90
+      ],
+      "pick_app": [
+        45,
+        82,
+        100,
+        30,
+        90
+      ],
+      "pick": [
+        45,
+        85,
+        105,
+        25,
+        90
+      ]
+    }
+  },
+  "celdas": {
+    "00": {
+      "place_app": [
+        150,
+        60,
+        95,
+        35,
+        75
+      ],
+      "place": [
+        150,
+        58,
+        96,
+        36,
+        75
+      ]
+    },
+    "01": {
+      "place_app": [
+        165,
+        60,
+        95,
+        35,
+        90
+      ],
+      "place": [
+        165,
+        58,
+        96,
+        36,
+        90
+      ]
+    },
+    "10": {
+      "place_app": [
+        150,
+        65,
+        95,
+        35,
+        75
+      ],
+      "place": [
+        150,
+        63,
+        96,
+        36,
+        75
+      ]
+    },
+    "11": {
+      "place_app": [
+        165,
+        65,
+        95,
+        35,
+        90
+      ],
+      "place": [
+        165,
+        63,
+        96,
+        36,
+        90
+      ]
+    }
+  },
+  "torre": {
+    "T1": {
+      "place_app": [
+        135,
+        62,
+        95,
+        35,
+        90
+      ],
+      "place": [
+        135,
+        60,
+        96,
+        36,
+        90
+      ]
+    },
+    "T2": {
+      "place_app": [
+        135,
+        62,
+        95,
+        35,
+        90
+      ],
+      "place": [
+        135,
+        58,
+        93,
+        36,
+        90
+      ]
+    },
+    "T3": {
+      "place_app": [
+        135,
+        62,
+        95,
+        35,
+        90
+      ],
+      "place": [
+        135,
+        56,
+        90,
+        36,
+        90
+      ]
+    }
+  }
+}

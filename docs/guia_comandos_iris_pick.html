@@ -1,0 +1,350 @@
+<title>Iris Pick Comandos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: barra fija con IP/COM y atajos; secciones apiladas, cada comando con su botón Copiar.
+   Un solo look oscuro, como la interfaz del brazo: negro, texto blanco y los colores de los cubos. */
+:root {
+  color-scheme: dark;
+  --bg: #141414;
+  --surface: #1e1e1e;
+  --surface-2: #262626;
+  --line: #333333;
+  --fg: #f2f2f2;
+  --muted: #a3a3a3;
+  --rojo: #f06654;
+  --verde: #55aa00;
+  --azul: #55aaff;
+  --code-bg: #0d0d0d;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 980px; margin: 0 auto; }
+header.top { padding-block: 28px 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+h1 { font-family: var(--f-display); font-size: 30px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+h1 .dots { display: inline-flex; gap: 5px; margin-left: 10px; vertical-align: middle; }
+h1 .dots i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.sub { color: var(--muted); margin: 0; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  padding-block: 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px;
+}
+.vars { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.vars label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.vars input {
+  font-family: var(--f-mono); font-size: 14px; color: var(--fg); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; width: 150px;
+}
+.vars input#com { width: 90px; }
+.vars input:focus-visible { outline: 2px solid var(--azul); outline-offset: 1px; }
+.vars .hint { font-size: 13px; color: var(--muted); }
+.vars .hint.bad { color: var(--rojo); }
+nav.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+nav.chips a {
+  flex: none; font-size: 13px; color: var(--fg); text-decoration: none; padding: 4px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+}
+nav.chips a:hover, nav.chips a:focus-visible { border-color: var(--fg); outline: none; }
+nav.chips a b { font-family: var(--f-mono); font-weight: 500; margin-right: 5px; }
+
+section.s { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; scroll-margin-top: 130px; }
+section.s > h2 { font-family: var(--f-display); font-size: 19px; font-weight: 700; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; text-wrap: balance; }
+h2 .num { font-family: var(--f-mono); font-size: 13px; font-weight: 500; color: #111; border-radius: 5px; padding: 1px 7px; background: var(--fg); }
+h2 .num.rojo { background: var(--rojo); } h2 .num.verde { background: var(--verde); } h2 .num.azul { background: var(--azul); }
+.lead { color: var(--muted); margin: 0 0 10px; max-width: 68ch; }
+.item { margin-top: 14px; }
+.item h3 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.item p { margin: 0 0 6px; max-width: 72ch; }
+.where { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-left: 6px; font-weight: 500; }
+
+.cmd { display: flex; align-items: stretch; gap: 0; margin-top: 6px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--code-bg); }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: pre; font-family: var(--f-mono); font-size: 13.5px; padding: 9px 12px; color: var(--fg); }
+.cmd code .v { color: var(--azul); }
+.cmd button {
+  flex: none; font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--fg);
+  background: var(--surface-2); border: 0; border-left: 1px solid var(--line); padding: 0 14px; cursor: pointer; min-width: 86px;
+}
+.cmd button:hover { background: #303030; }
+.cmd button:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
+.cmd button.ok { background: var(--verde); color: #0d0d0d; }
+
+.res { font-size: 14px; margin: 6px 0 0; }
+.res .tag { font-weight: 700; margin-right: 6px; }
+.res.ok .tag { color: var(--verde); }
+.res.ojo .tag { color: var(--rojo); }
+.res code, .item p code, .lead code, td code, .steps code { overflow-wrap: anywhere; font-family: var(--f-mono); font-size: 13px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+.tbl { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { white-space: nowrap; width: 1%; }
+tr:first-child td { border-top: 0; }
+td .mini { font-family: var(--f-mono); font-size: 13px; background: var(--code-bg); color: var(--fg); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; cursor: pointer; }
+td .mini:hover { border-color: var(--fg); }
+td .mini.ok { border-color: var(--verde); color: var(--verde); }
+ul.steps { margin: 4px 0 0; padding-left: 20px; }
+ul.steps li { margin: 2px 0; }
+.poses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.poses span { font-family: var(--f-mono); font-size: 12.5px; border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; }
+.poses span.r { border-color: var(--rojo); } .poses span.g { border-color: var(--verde); } .poses span.b { border-color: var(--azul); }
+footer { color: var(--muted); font-size: 13px; margin-top: 26px; }
+@media (max-width: 560px) {
+  h1 { font-size: 25px; }
+  .cmd code { font-size: 12.5px; }
+  .cmd button { min-width: 72px; padding: 0 10px; }
+  section.s { padding: 14px 12px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Iris Pick <span class="dots" aria-hidden="true"><i style="background:var(--rojo)"></i><i style="background:var(--verde)"></i><i style="background:var(--azul)"></i></span></h1>
+    <p class="sub">Comandos de pruebas, calibración e interfaz. Cada botón copia el comando exacto.</p>
+  </header>
+
+  <div class="bar">
+    <div class="vars">
+      <label for="ip">IP de la PC <input id="ip" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="TU_IP" placeholder="TU_IP"></label>
+      <label for="com">Consola <input id="com" type="text" autocomplete="off" spellcheck="false" value="COM16"></label>
+      <span class="hint" id="hint">Escribe la IP de tu PC (<code style="font-family:var(--f-mono)">ipconfig</code>) y el COM de tu ST-Link: todos los comandos se actualizan.</span>
+    </div>
+    <nav class="chips" id="chips" aria-label="Secciones"></nav>
+  </div>
+
+  <main id="main"></main>
+
+  <footer>Todo se corre en PowerShell desde la <b>carpeta raíz del proyecto</b> (la que tiene README.md). La consola admite un solo programa a la vez: cierra Hercules u otros monitores serie. Versión del 2 dic 2026.</footer>
+</div>
+
+<script>
+// {IP} y {COM} se reemplazan por lo que esté en la barra de arriba.
+const S = [
+  { id: "instalar", n: "★", color: "verde", t: "Instalar en una PC nueva (una sola vez)",
+    lead: "Lo que hace falta para correr el sistema en otra computadora con Windows.",
+    items: [
+      { h: "Python 3.11 o superior y sus librerías", p: "Instala Python desde python.org marcando <i>Add python.exe to PATH</i>. Luego:", c: ["python -m pip install -r tools/requirements.txt"] },
+      { h: "Broker Mosquitto", p: "Instálalo desde mosquitto.org y agrega <code>C:\\Program Files\\mosquitto</code> al PATH. La primera vez, permite el firewall en <i>Redes privadas</i>. Comprueba:", c: ["mosquitto -h"] },
+      { h: "Para cargar firmware", steps: [
+        "<b>STM32</b>: STM32CubeProgrammer (trae <code>STM32_Programmer_CLI</code>) y el ST-Link conectado por SWD.",
+        "<b>ESP32-S3</b>: Arduino IDE con el núcleo <i>esp32</i> de Espressif 3.x y la librería <i>PubSubClient</i>.",
+        "<b>Wi-Fi</b>: copia <code>firmware_esp32/puente_s3/secretos_ejemplo.h</code> como <code>secretos.h</code> en la misma carpeta y llena el hotspot, la clave y la IP de la PC." ] }
+    ] },
+  { id: "inicio", n: "0", color: "", t: "Antes de cada sesión",
+    lead: "Se hace una vez al empezar: carpeta, IP, broker y comprobar que la placa responde.",
+    items: [
+      { h: "Abrir la terminal en la carpeta", p: "En el Explorador: clic derecho sobre la <b>carpeta raíz del proyecto</b> → <i>Abrir en Terminal</i>. Todos los comandos se escriben desde ahí." },
+      { h: "Ver la IP de la PC", p: "Dirección IPv4 del adaptador Wi-Fi (hotspot). Escríbela arriba en <b>IP de la PC</b>.", c: ["ipconfig"],
+        ojo: "si cambió, actualiza <code>secretos.h</code> y vuelve a cargar la ESP32, o no saldrá en línea." },
+      { h: "Abrir el broker MQTT", p: "Doble clic en <code>tools\\iniciar_broker.bat</code> y deja esa ventana abierta. También desde la terminal:", c: ["start tools\\iniciar_broker.bat"] },
+      { h: "Ver puertos y comprobar la placa", p: "El ST-Link aparece como un puerto COM (el número cambia en cada PC). Escríbelo arriba en <b>Consola</b>.", c: ["python tools/serial_tap.py --list", 'python tools/serial_tap.py {COM} --raw --send "?" --wait 3'],
+        ok: "salen los contadores con <code>ore=0 err=0</code>, la línea <code>pines (PCB v3)</code> y un <code>$STAT</code> por segundo." }
+    ] },
+  { id: "home", n: "1", color: "rojo", t: "Energizar el brazo (HOME)",
+    lead: "Con los 6 V encendidos, el brazo vertical y una persona sosteniéndolo. El primer HOME siempre va por la consola.",
+    items: [
+      { c: ['python tools/serial_tap.py {COM} --send "HOME" --wait 8'],
+        ok: "sale <code># HOME terminado</code> (o <code>ejes energizados</code> si estaban sueltos).",
+        ojo: "<code>off</code> suelta los servos: con el brazo arriba, se cae." }
+    ] },
+  { id: "comunicacion", n: "2", color: "azul", t: "Comunicación (UART y Wi-Fi)",
+    lead: "Comprueba la consola de la STM32 (USART1), que la ESP32 publique por Wi-Fi y que no entre ruido con los servos energizados.",
+    items: [
+      { h: "Consola viva", c: ['python tools/serial_tap.py {COM} --raw --send "?" --wait 3'], ok: "contadores con <code>ore=0 err=0</code> y un <code>$STAT</code> por segundo." },
+      { h: "La ESP32 publica en el broker", p: "Con el broker abierto y la ESP32 encendida.", c: ["python tools/mqtt_tap.py --host {IP} --wait 10"], ok: "llega <code>brazo/conexion online</code> y un <code>$STAT</code> por segundo en <code>brazo/evento</code>." },
+      { h: "Ruido con los servos energizados (6 V)", c: ["python tools/serial_tap.py {COM} --wait 30"], ok: "30 <code>$STAT</code> limpios, sin caracteres raros (<code>&#xFFFD;</code>)." }
+    ] },
+  { id: "servos", n: "3", color: "verde", t: "Calibrar servos y poses",
+    lead: "Abre el calibrador, responde s a la pregunta de seguridad y escribe home. Los comandos de la tabla se escriben dentro del calibrador.",
+    items: [
+      { c: ["python tools/calibrar_b3_2.py --puerto {COM}"] },
+      { h: "Comandos dentro del calibrador", table: [
+        ["home", "Vertical. Siempre lo primero"],
+        ["J1=90 J2=63 J3=105 J4=36 J5=90", "Varios ejes a la vez (los que faltan se quedan). Sin espacio después del ="],
+        ["1", "Elegir eje (1 a 5)"],
+        ["+", "Mover el eje elegido 5° (- para bajar)"],
+        ["++", "Mover el eje elegido 1° (-- para bajar)"],
+        ["a 120", "Llevar el eje elegido a 120°"],
+        ["g", "Agarrar: bomba encendida, válvula cerrada"],
+        ["s", "Soltar: bomba apagada, válvula 800 ms"],
+        ["vac 1 0", "Bomba y válvula directas"],
+        ["pose rec_R_pick", "Guarda la pose actual con ese nombre"],
+        ["ir rec_R_pick", "Va a esa pose"],
+        ["t", "Transporte dejando J1 donde está"],
+        ["t celda3_dep", "Transporte con el J1 de esa pose"],
+        ["poses", "Lista las guardadas y las que faltan"],
+        ["borrar torr2_dep", "Borra una pose (por ejemplo, una mal escrita)"],
+        ["ver", "Muestra los límites (min, max y guardar solo si cambió la mecánica)"],
+        ["stop", "Congela sin soltar el cubo"],
+        ["salir", "Cierra el calibrador (antes: home)"]
+      ] },
+      { h: "Las 11 poses", poses: true, p: "Se guardan solas en <code>pc/poses_calibradas.json</code>. Revisa con <code>poses</code> que no haya nombres mal escritos." }
+    ] },
+  { id: "ultrasonido", n: "4", color: "verde", t: "Calibrar el ultrasonido",
+    lead: "Dentro del calibrador. Necesita las poses transporte y rec_X_pick guardadas. Una vez por casilla.",
+    items: [
+      { table: [["us R", "Casilla roja"], ["us G", "Casilla verde"], ["us B", "Casilla azul"]] },
+      { p: "Cada uno va a la casilla y pide: <b>PON el cubo</b> (20 medidas), <b>QUITA el cubo</b> (20), 10 en reposo y una validación poniendo y quitando 10 veces.",
+        ok: "<code>10/10</code> y “guardado”. <code>poses</code> muestra la distancia y la tolerancia de cada casilla.",
+        ojo: "“NO SE DISTINGUE” es menos de 20 mm entre con y sin cubo: apunta mejor el sensor y repite. Nada fijo detrás de la casilla debe moverse después." }
+    ] },
+  { id: "color", n: "5", color: "azul", t: "Sensor de color (en la pose de pick)",
+    lead: "El color se lee con la ventosa apoyada sobre el cubo.",
+    items: [
+      { h: "1. Llevar el brazo a pick", where: "en el calibrador", p: "Con el cubo en su casilla, escribe en orden:", table: [["home", "Vertical"], ["ir rec_R_pick", "Ventosa sobre el cubo"], ["salir", "Cierra sin soltar (no uses off)"]] },
+      { h: "2. Leer el color", c: ['python tools/serial_tap.py {COM} --send "RGB" --wait 3'],
+        ok: "<code># RGB ... -> R</code> con 8/8 muestras. Repite: cubo G da <code>G</code>, cubo B da <code>B</code>, casilla vacía da <code>N</code>." },
+      { h: "3. Solo si falla: recalibrar", p: "Con el brazo en la misma pose.", c: ["python tools/calibrar_color_b4.py --puerto {COM}", "python tools/calibrar_color_b4.py --puerto {COM} --solo-validar"],
+        ojo: "los valores nuevos quedan en la RAM. Para dejarlos fijos se copian a <code>color.c</code> (línea <code>cal = {...}</code>) y se carga el firmware." }
+    ] },
+  { id: "interfaz", n: "6", color: "rojo", t: "Interfaz",
+    lead: "Para el brazo real: broker abierto y HOME por la consola primero.",
+    items: [
+      { h: "Sin placa (practicar, revisar pantallas)", c: ["python pc/interfaz/main.py --sim --sim-energizado"] },
+      { h: "Con el brazo real", c: ["python pc/interfaz/main.py --host {IP}"], ok: "abajo dice <b>ESP32-S3 en línea</b>." },
+      { h: "Trabajo automático", steps: [
+        "Marca <b>Brazo real</b> y acepta el aviso.",
+        "<b>PALETIZAR</b>: 4 letras (celdas 1 a 4). Orden de colocación: celda 2, 1, 3, 4.",
+        "<b>APILAR</b>: 3 letras desde la base.",
+        "<b>WAIT</b>: repón el cubo y pulsa <b>Corrección hecha</b>.",
+        "<b>STOP</b> congela y no suelta el cubo: usa SOLTAR del modo manual." ] },
+      { h: "Modo manual", where: "ADMINISTRAR → MODO MANUAL", steps: [
+        "Clic en el mapa (H, T, R, G, B, celdas o torre) y luego <b>IR A LA SELECCIÓN</b>.",
+        "Los deslizadores y los botones ±1 / ±5 solo preparan ángulos; no mueven el brazo.",
+        "<b>AGARRAR</b>, <b>SOLTAR</b> (pide confirmación), <b>HOME</b> y <b>STOP</b>.",
+        "Si cierras con la bomba encendida, elige “Soltar y cerrar”." ] }
+    ] },
+  { id: "opciones", n: "6.1", color: "verde", t: "Opciones de ADMINISTRAR",
+    lead: "Tres casillas opcionales. Desmarcadas (por defecto, salvo el ultrasonido), la interfaz trabaja como siempre.",
+    items: [
+      { h: "Control desde el celular", steps: [
+        "Marca <b>Permitir control desde el celular</b>: muestra un <b>PIN</b> y las direcciones <code>http://IP:8080</code>.",
+        "En el celular (mismo Wi-Fi): abre la dirección, escribe el PIN y ponlo en horizontal.",
+        "Un solo <b>mando</b> a la vez; los demás son <b>espectadores</b>. STOP funciona desde todos.",
+        "En la PC: <b>RETOMAR CONTROL</b> / <b>Ceder mando al celular</b>. “Brazo real” y el primer HOME solo en la PC.",
+        "La primera vez, permite Python en el Firewall de Windows (redes privadas)." ] },
+      { h: "Guardar cada proceso en la SD", steps: [
+        "Al marcarla propone la SD (o eliges carpeta). Al terminar cada trabajo pregunta <b>Guardar / No guardar</b>.",
+        "Archivo <code>AAAA-MM-DD_HHMM_MODO_PATRON_resultado.txt</code>: resumen arriba y el log TX/RX abajo." ] },
+      { h: "Usar ultrasonido (marcada por defecto)", steps: [
+        "Desmarcada: la STM32 no mide el HC-SR04 y la casilla vacía se detecta por <b>color</b> (lee <code>N</code>).",
+        "Útil si el sensor falla. Antes, comprueba que cada casilla vacía lea <code>-> N</code> (sección 5)." ] }
+    ] },
+  { id: "monitor", n: "7", color: "azul", t: "Monitorear el proceso por UART",
+    lead: "La interfaz va por Wi-Fi, así que la consola queda libre. Abre otra terminal antes de lanzar el trabajo.",
+    items: [
+      { h: "Consola de la STM32 durante 30 minutos", c: ["python tools/serial_tap.py {COM} --wait 1800"], p: "Todo queda también en <code>logs/serial_FECHA.txt</code>." },
+      { h: "Qué buscar", table: [
+        ["# MOV ...", "Cada tramo de movimiento"], ["$ACK  $EVT", "Respuestas y fases del trabajo"], ["!! ...", "Comando rechazado o error"],
+        ["CS malo", "Trama dañada (ruido)"], ["# reinicio por", "La STM32 se reinició"], ["\uFFFD", "Ruido en la consola"] ], nocopy: true },
+      { h: "Lo que viaja por MQTT (lo mismo que ve la interfaz)", c: ["python tools/mqtt_tap.py --host {IP} --wait 1800"] },
+      { h: "Contadores al terminar", p: "Cierra primero el monitor de la consola.", c: ['python tools/serial_tap.py {COM} --raw --send "?" --wait 3'],
+        ok: "<code>ore=0 err=0 desbordes=0</code> en USART1 y USART2. El registro de la interfaz está en <code>logs/interfaz_*.txt</code>.",
+        ojo: "para copiar texto de la terminal, selecciónalo con el mouse: Ctrl+C detiene el programa." }
+    ] },
+  { id: "firmware", n: "8", color: "rojo", t: "Cargar firmware",
+    lead: "Solo cuando se decida. También sirve el botón de carga de VS Code.",
+    items: [
+      { h: "STM32", c: ['STM32_Programmer_CLI -c port=SWD mode=UR -w "firmware_stm32/iris_stm32/build/Debug/iris_stm32.hex" -v -rst'],
+        ok: "<code>Download verified successfully</code> y en la consola <code>IRIS STM32 lista</code>." },
+      { h: "ESP32-S3", p: "Arduino IDE: carpeta <code>firmware_esp32/puente_s3</code>, placa <i>ESP32S3 Dev Module</i>. Solo si cambió <code>secretos.h</code> (Wi-Fi o IP del broker)." }
+    ] },
+  { id: "fallas", n: "9", color: "", t: "Si algo falla",
+    items: [
+      { table: [
+        ["pulsos: None", "No llega nada de la placa: LED de 5 V, cable de consola J_DBG (TX→PA10, RX→PA9, GND) y número de COM"],
+        ["No abre el COM", "Otro programa lo usa: Hercules, el calibrador o serial_tap; o el número de COM no es ese (serial_tap --list)"],
+        ["getaddrinfo failed", "IP mal escrita en el comando (o quedó TU_IP)"],
+        ["ESP32 no sale en línea", "Cambió la IP: secretos.h y cargar la ESP32; hotspot encendido"],
+        ["NOHOME", "Servos sueltos: HOME por la consola"],
+        ["OCUPADO", "Hay un trabajo o un movimiento: espera o pulsa STOP"],
+        ["RANGO", "Ángulo fuera de los topes (J3 hasta 130°, J4 hasta 175°)"],
+        ["\uFFFD con 6 V", "Ruido: cable de consola corto y trenzado; quita el USB de la ESP32"] ], nocopy: true }
+    ] }
+];
+
+const POSES = [["transporte",""],["rec_R_pick","r"],["rec_G_pick","g"],["rec_B_pick","b"],["celda1_dep",""],["celda2_dep",""],["celda3_dep",""],["celda4_dep",""],["torre1_dep",""],["torre2_dep",""],["torre3_dep",""]];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function vals() { return { IP: ($("#ip").value || "").trim() || "TU_IP", COM: ($("#com").value || "").trim() || "COM16" }; }
+function fill(t) { const v = vals(); return t.replace(/\{IP\}/g, v.IP).replace(/\{COM\}/g, v.COM); }
+function fillHtml(t) { const v = vals(); return esc(t).replace(/\{IP\}/g, `<span class="v">${esc(v.IP)}</span>`).replace(/\{COM\}/g, `<span class="v">${esc(v.COM)}</span>`); }
+
+async function copiar(texto, btn, normal) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement("textarea"); ta.value = texto; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy"); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  if (!ok) {
+    const code = btn.parentElement.querySelector("code");
+    if (code) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    btn.textContent = "Ctrl+C"; setTimeout(() => (btn.textContent = normal), 1800); return;
+  }
+  btn.classList.add("ok"); btn.textContent = "Copiado";
+  setTimeout(() => { btn.classList.remove("ok"); btn.textContent = normal; }, 1400);
+}
+
+function render() {
+  const main = $("#main"); main.innerHTML = "";
+  for (const s of S) {
+    const sec = document.createElement("section"); sec.className = "s"; sec.id = s.id;
+    let h = `<h2><span class="num ${s.color}">${s.n}</span>${s.t}</h2>`;
+    if (s.lead) h += `<p class="lead">${s.lead}</p>`;
+    for (const it of s.items) {
+      h += `<div class="item">`;
+      if (it.h) h += `<h3>${it.h}${it.where ? `<span class="where">${it.where}</span>` : ""}</h3>`;
+      if (it.p) h += `<p>${it.p}</p>`;
+      if (it.poses) h += `<div class="poses">${POSES.map(([n, c]) => `<span class="${c}">${n}</span>`).join("")}</div>`;
+      if (it.steps) h += `<ul class="steps">${it.steps.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+      if (it.table) {
+        h += `<div class="tbl"><table>${it.table.map(([k, d]) => it.nocopy
+          ? `<tr><td><code>${esc(k)}</code></td><td>${d}</td></tr>`
+          : `<tr><td><button class="mini" type="button" data-t="${esc(k)}" title="Copiar">${esc(k)}</button></td><td>${d}</td></tr>`).join("")}</table></div>`;
+      }
+      if (it.c) for (const c of it.c) h += `<div class="cmd"><code data-t="${esc(c)}">${fillHtml(c)}</code><button type="button">Copiar</button></div>`;
+      if (it.ok) h += `<p class="res ok"><span class="tag">OK</span>${it.ok}</p>`;
+      if (it.ojo) h += `<p class="res ojo"><span class="tag">Ojo</span>${it.ojo}</p>`;
+      h += `</div>`;
+    }
+    sec.innerHTML = h; main.appendChild(sec);
+  }
+  $("#chips").innerHTML = S.map((s) => `<a href="#${s.id}"><b>${s.n}</b>${s.t.replace(/ \(.*\)$/, "")}</a>`).join("");
+}
+
+function refresh() {
+  document.querySelectorAll(".cmd code").forEach((el) => { el.innerHTML = fillHtml(el.dataset.t); });
+  const ip = $("#ip").value.trim(), hint = $("#hint");
+  const bien = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip) && ip.split(".").every((n) => +n <= 255);
+  hint.classList.toggle("bad", !bien);
+  hint.innerHTML = bien ? 'Escribe la IP de tu PC (<code style="font-family:var(--f-mono)">ipconfig</code>) y el COM de tu ST-Link: todos los comandos se actualizan.'
+                        : "Escribe la IP de tu PC con el formato 192.168.1.50 (cuatro números de 0 a 255 separados por puntos).";
+  try { localStorage.setItem("iris_ip", $("#ip").value); localStorage.setItem("iris_com", $("#com").value); } catch (e) {}
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.classList.contains("mini")) { copiar(b.dataset.t, b, b.dataset.t); return; }
+  const code = b.parentElement && b.parentElement.querySelector("code");
+  if (code) copiar(fill(code.dataset.t), b, "Copiar");
+});
+
+try { const i = localStorage.getItem("iris_ip"), c = localStorage.getItem("iris_com"); if (i) $("#ip").value = i; if (c) $("#com").value = c; } catch (e) {}
+render(); refresh();
+$("#ip").addEventListener("input", refresh); $("#com").addEventListener("input", refresh);
+</script>

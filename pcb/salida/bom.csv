@@ -1,0 +1,22 @@
+ref;cantidad;valor;huella/encapsulado;nota
+U1;1;Black Pill STM32F411 (WeAct);huella Duvs_BlackPill_WeAct_20_52mm (filas a 15.4 mm), 2 x tira hembra 1x20;el modulo NO se suelda: va enchufado
+U2;1;ESP32-S3 N16R8 DevKitC/YD;huella ESP32-S3-Wroom-1 N16R8 del parcial (filas a 25.4 mm), 2 x tira hembra 1x22;girada 180: USB arriba, antena abajo
+J_VALV,J_BOMBA,J_J5,J_J4,J_J3,J_J2,J_J1;7;header macho 1x3 2.54 mm;PinHeader_1x03 vertical;orden S,+,- (como un servo)
+J_US;1;header macho 1x4;PinHeader_1x04;VCC,TRIG,ECHO,GND
+J_TCS;1;header macho 1x4;PinHeader_1x04;SCL,SDA,GND,3V3
+J_DBG;1;header macho 1x3;PinHeader_1x03;TX1,RX1,GND (consola USART1 / ST-Link V3)
+JP1;1;header macho 1x2 + jumper (capuchon);PinHeader_1x02;une +5V con +5V_CARGA
+B5V,B6V;2;bornera 2 polos 5.08 mm;TerminalBlock 5.08;pin 1 = GND (arriba), pin 2 = + (abajo)
+C1;1;2200 uF 16 V electrolitico;radial D13 mm paso 5;bulk 6 V servos
+C2;1;470 uF 16 V electrolitico;radial D8 mm paso 3.5;bulk 5 V cargas (antes 1000 uF: no cabe)
+C3;1;470 uF 16 V electrolitico;radial D8 mm paso 3.5;entrada 5 V
+C4;1;100 uF 16 V electrolitico;radial D6.3 mm paso 2.5;5 V de la Black Pill
+C8;1;100 nF ceramico (104);disco D4.4 mm paso 2.9 mm (medido);3V3 junto al TCS
+D1,D2;2;1N5819 Schottky;DO-41 paso 10.16 mm;anti-retorno USB (banda = catodo)
+R1,R5;2;1 kOhm 1/4 W;axial paso 7.62 mm;R1 divisor ECHO, R5 LED
+R2;1;2 kOhm 1/4 W (2.2 k sirve);axial paso 7.62 mm;divisor ECHO 5V->3.3V
+L5;1;LED verde 3 mm;LED_D3.0mm;indicador 5 V (pad cuadrado = catodo)
+TP1;1;punto de prueba GND (pin o lazo de alambre);pad 2.2 mm;para el caiman del multimetro
+W6V,W6G;2;alambre 14 AWG ~60 mm (W6V) y ~42 mm (W6G);pads 2.6 mm taladro 1.6 mm;por la cara de arriba
+WG1;1;alambre 20-22 AWG ~15 mm;pads 2.4 mm taladro 1.1 mm;puente de tierra
+M1-M3;3;tornillo M3 + separador;agujero 3.2 mm;

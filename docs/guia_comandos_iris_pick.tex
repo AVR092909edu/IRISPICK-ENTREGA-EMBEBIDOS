@@ -1,0 +1,299 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.1cm,top=1.3cm,bottom=1.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{array}
+\usepackage{fancyhdr}
+\input{glyphtounicode}\pdfgentounicode=1
+\pdfinterwordspaceon
+
+% Colores de los cubos (los mismos de la interfaz)
+\definecolor{rojo}{HTML}{F06654}
+\definecolor{verde}{HTML}{55AA00}
+\definecolor{azul}{HTML}{55AAFF}
+\definecolor{negro}{HTML}{202020}
+\definecolor{gris}{HTML}{F2F2F2}
+\definecolor{tenue}{HTML}{6E6E6E}
+
+\setlength{\columnsep}{0.55cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{tenue} Iris Pick $\cdot$ Hoja de comandos de pruebas $\cdot$ 2 dic 2026}
+\fancyfoot[R]{\scriptsize\color{tenue}\thepage}
+
+\lstdefinestyle{cmd}{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,
+  breaklines=false,literate={\ }{{\pdffakespace\ }}1,upquote=true,showstringspaces=false,
+  postbreak=\mbox{\textcolor{tenue}{$\hookrightarrow$}\space}}
+\lstset{style=cmd}
+\newcommand{\cc}{\lstinline[basicstyle=\ttfamily\footnotesize]}
+
+% Caja de comandos (lo que se copia y pega)
+\newtcblisting{cmd}[1][]{listing only,breakable,colback=gris,colframe=gris,boxrule=0pt,
+  leftrule=2.2pt,colframe=negro,arc=0pt,outer arc=0pt,left=4pt,right=2pt,top=1pt,bottom=1pt,
+  before skip=3pt,after skip=4pt,listing options={style=cmd,#1}}
+
+% Seccion con barra de color
+\newtcolorbox{seccion}[2][negro]{breakable,enhanced,colback=white,colframe=#1,colbacktitle=#1,
+  coltitle=white,fonttitle=\bfseries\small,title={#2},arc=1.5pt,boxrule=0.8pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,before skip=5pt,after skip=5pt}
+
+\newcommand{\raro}{\raisebox{0.15ex}{\setlength{\fboxsep}{0.6pt}\fbox{\tiny\bfseries ?}}}
+\newcommand{\ok}[1]{\textcolor{verde}{\textbf{OK:}}~#1}
+\newcommand{\ojo}[1]{\textcolor{rojo}{\textbf{Ojo:}}~#1}
+\newcommand{\paso}[1]{\par\addvspace{2pt}\textbf{#1}\par}
+
+\begin{document}
+\footnotesize
+
+{\Large\bfseries IRIS PICK} \hfill {\large Hoja de comandos de pruebas}\par
+\vspace{2pt}{\color{negro}\hrule height 1.2pt}\vspace{3pt}
+{\footnotesize Todo se corre en PowerShell desde la \textbf{carpeta raíz del proyecto} (la que tiene \cc|README.md|).
+\textbf{Cambia en cada comando} \cc|TU_IP| por la IP de tu PC (\cc|ipconfig|) y \cc|COM16| por el COM de tu ST-Link
+(\cc|serial_tap.py --list|). La consola admite \textbf{un solo programa a la vez}: cierra Hercules.
+Versión web con botón Copiar y la IP editable: \cc|docs/guia_comandos_iris_pick.html|.}
+
+\begin{multicols}{2}
+
+% ------------------------------------------------------------------
+\begin{seccion}[verde]{$\star$ \quad Instalar en una PC nueva (una sola vez)}
+\paso{Python 3.11+ y librerías} Instalar desde python.org con \emph{Add python.exe to PATH}.
+\begin{cmd}
+python -m pip install -r tools/requirements.txt
+\end{cmd}
+\paso{Broker Mosquitto} Desde mosquitto.org; agregar \cc|C:\Program Files\mosquitto| al PATH y permitir el firewall en redes privadas.
+\begin{cmd}
+mosquitto -h
+\end{cmd}
+\paso{Firmware}
+\textbf{STM32}: STM32CubeProgrammer + ST-Link por SWD.
+\textbf{ESP32-S3}: Arduino IDE, núcleo \emph{esp32} 3.x y librería \emph{PubSubClient}.
+\textbf{Wi-Fi}: copiar \cc|secretos_ejemplo.h| como \cc|secretos.h| (misma carpeta) y llenar hotspot, clave e IP de la PC.
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}{0 \quad Antes de cada sesión}
+\paso{Abrir la terminal en la carpeta del proyecto}
+En el Explorador: clic derecho sobre la \textbf{carpeta raíz del proyecto} $\to$ \emph{Abrir en Terminal}.
+\paso{IP de la PC} Dirección IPv4 del adaptador Wi-Fi (hotspot).
+\begin{cmd}
+ipconfig
+\end{cmd}
+Si cambió: actualizar \cc|secretos.h| y volver a cargar la ESP32.
+
+\paso{Broker MQTT} Doble clic en \cc|tools\iniciar_broker.bat| y dejar la ventana abierta.
+
+\paso{Puerto y placa viva}
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+python tools/serial_tap.py --list
+python tools/serial_tap.py COM16 --raw --send "?" --wait 3
+\end{cmd}
+\ok{salen los contadores (\cc|ore=0 err=0|), \cc|pines (PCB v3)| y un \cc|$STAT| por segundo.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[rojo]{1 \quad Energizar el brazo (HOME)}
+Con los 6\,V encendidos, el brazo vertical y \textbf{una persona sosteniéndolo}. El primer HOME
+siempre es por la consola.
+\begin{cmd}
+python tools/serial_tap.py COM16 --send "HOME" --wait 8
+\end{cmd}
+\ok{sale \cc|# HOME terminado| (o \cc|ejes energizados| si estaban sueltos).}\\
+\ojo{\cc|off| suelta los servos: con el brazo arriba, \textbf{se cae}.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[azul]{2 \quad Comunicación (UART y Wi-Fi)}
+\paso{Consola viva (USART1)}
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+python tools/serial_tap.py COM16 --raw --send "?" --wait 3
+\end{cmd}
+\ok{contadores con \cc|ore=0 err=0| y un \cc|$STAT| por segundo.}
+\paso{La ESP32 publica en el broker} Broker abierto y ESP32 encendida.
+\begin{cmd}
+python tools/mqtt_tap.py --host TU_IP --wait 10
+\end{cmd}
+\ok{llega \cc|brazo/conexion online| y un \cc|$STAT| por segundo.}
+\paso{Ruido con los servos energizados (6\,V)}
+\begin{cmd}
+python tools/serial_tap.py COM16 --wait 30
+\end{cmd}
+\ok{30 \cc|$STAT| limpios, sin caracteres \raro{}.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[verde]{3 \quad Calibrar servos y poses}
+\begin{cmd}
+python tools/calibrar_b3_2.py --puerto COM16
+\end{cmd}
+Responder \cc|s| a la pregunta de seguridad y escribir \cc|home|.\par\smallskip
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright}p{2.6cm}p{5.4cm}@{}}
+\cc|home| & Vertical. Siempre lo primero\\
+\cc|J1=90 J2=63| & Varios ejes a la vez (los que faltan se quedan). Sin espacio tras el \cc|=|\\
+\cc|1| \dots\ \cc|5| & Elegir eje\\
+\cc|+| \cc|-| / \cc|++| \cc|--| & Mover el eje 5° / 1°\\
+\cc|a 120| & Eje elegido a 120°\\
+\cc|g| / \cc|s| & Agarrar / soltar (bomba, válvula 800\,ms)\\
+\cc|vac 1 0| & Bomba y válvula directas\\
+\cc|pose NOMBRE| & Guarda la pose actual\\
+\cc|ir NOMBRE| & Va a esa pose\\
+\cc|t| / \cc|t NOMBRE| & Transporte con J1 actual / el de esa pose\\
+\cc|poses| & Guardadas y faltantes\\
+\cc|borrar NOMBRE| & Borra una pose\\
+\cc|min| \cc|max| \cc|ver| \cc|guardar| & Límites del eje (solo si cambió la mecánica)\\
+\cc|stop| / \cc|off| & Congelar sin soltar / soltar todo (cae)\\
+\cc|salir| & Cerrar (antes: \cc|home|)\\
+\end{tabular}\par\smallskip
+\paso{Las 11 poses}
+\cc|transporte| $\cdot$ \cc|rec_R_pick| \cc|rec_G_pick| \cc|rec_B_pick| $\cdot$
+\cc|celda1_dep|\dots\cc|celda4_dep| $\cdot$ \cc|torre1_dep|\dots\cc|torre3_dep| (torre1 = base).\par
+Se guardan solas en \cc|pc/poses_calibradas.json|. Revisar con \cc|poses| que no haya nombres mal escritos.
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[verde]{4 \quad Calibrar el ultrasonido (por casilla)}
+Dentro del calibrador. Necesita \cc|transporte| y \cc|rec_X_pick| guardadas.
+\begin{cmd}
+us R
+us G
+us B
+\end{cmd}
+Cada uno: va a la casilla $\to$ \textbf{PON el cubo} (20 medidas) $\to$ \textbf{QUITA el cubo} (20) $\to$
+10 en reposo $\to$ validación poniendo y quitando 10 veces.\\
+\ok{\cc|10/10| y ``guardado'' (\cc|d_mm|, \cc|tol_mm| en \cc|poses_calibradas.json|). \cc|poses| los muestra.}\\
+\ojo{``NO SE DISTINGUE'' = menos de 20\,mm entre con y sin cubo: apunta mejor el sensor y repite.
+Nada fijo detrás de la casilla debe moverse después.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[azul]{5 \quad Sensor de color (en la pose de pick)}
+\paso{1. Llevar el brazo a pick} En el calibrador, con el cubo en su casilla:
+\cc|home| $\to$ \cc|ir rec_R_pick| $\to$ \cc|salir| (no \cc|off|: los servos se quedan sosteniendo).
+\paso{2. Leer el color}
+\begin{cmd}
+python tools/serial_tap.py COM16 --send "RGB" --wait 3
+\end{cmd}
+\ok{\cc|# RGB ... -> R| (8/8 muestras). Repetir: cubo G $\to$ \cc|G|, cubo B $\to$ \cc|B|, casilla vacía $\to$ \cc|N|.}
+\paso{3. Solo si falla: recalibrar} Con el brazo en la misma pose.
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+python tools/calibrar_color_b4.py --puerto COM16
+python tools/calibrar_color_b4.py --puerto COM16 --solo-validar
+\end{cmd}
+\ojo{los valores nuevos viven en la RAM: para dejarlos fijos se copian a \cc|color.c| (línea \cc|cal = {...}|)
+y se carga el firmware.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[rojo]{6 \quad Interfaz}
+\paso{Sin placa (practicar, revisar pantallas)}
+\begin{cmd}
+python pc/interfaz/main.py --sim --sim-energizado
+\end{cmd}
+\paso{Con el brazo real} Broker abierto y HOME por la consola primero (sección 1).
+\begin{cmd}
+python pc/interfaz/main.py --host TU_IP
+\end{cmd}
+\ok{abajo dice \textbf{ESP32-S3 en línea}.}\par\smallskip
+\paso{Trabajo automático} Marcar \textbf{Brazo real} y aceptar el aviso.
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\leftskip}{-8pt}
+\item \textbf{PALETIZAR}: 4 letras (celdas 1--4). Orden de colocación: \textbf{celda 2, 1, 3, 4}.
+\item \textbf{APILAR}: 3 letras desde la base.
+\item \textbf{WAIT}: reponer el cubo $\to$ \textbf{Corrección hecha}.
+\item \textbf{STOP} congela y \textbf{no suelta} el cubo $\to$ usar SOLTAR del modo manual.
+\end{itemize}
+\paso{Modo manual} ADMINISTRAR $\to$ MODO MANUAL.
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\leftskip}{-8pt}
+\item Clic en el mapa (H, T, R, G, B, celdas, torre) $\to$ \textbf{IR A LA SELECCIÓN}.
+\item Deslizadores y $\pm$1/$\pm$5 solo preparan ángulos; no mueven.
+\item \textbf{AGARRAR} / \textbf{SOLTAR} (pide confirmación), \textbf{HOME}, \textbf{STOP}.
+\item Cerrar con la bomba encendida $\to$ ``Soltar y cerrar''.
+\end{itemize}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[verde]{6.1 \quad Opciones de ADMINISTRAR}
+Tres casillas opcionales. Desmarcadas (por defecto, salvo el ultrasonido), la interfaz trabaja como siempre.
+\paso{Control desde el celular}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\leftskip}{-8pt}
+\item Marca \textbf{Permitir control desde el celular}: muestra un \textbf{PIN} y las direcciones \cc|http://IP:8080|.
+\item En el celular (mismo Wi-Fi): abre la dirección, escribe el PIN y ponlo en horizontal.
+\item Un solo \textbf{mando} a la vez; los demás son \textbf{espectadores}. STOP funciona desde todos.
+\item En la PC: \textbf{RETOMAR CONTROL} / \textbf{Ceder mando al celular}. "Brazo real" y el primer HOME solo en la PC.
+\item La primera vez, permitir Python en el Firewall de Windows (redes privadas).
+\end{itemize}
+\paso{Guardar cada proceso en la SD}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\leftskip}{-8pt}
+\item Al marcarla propone la SD (o eliges carpeta). Al terminar cada trabajo pregunta \textbf{Guardar / No guardar}.
+\item Archivo \cc|AAAA-MM-DD_HHMM_MODO_PATRON_resultado.txt|: resumen arriba y el log TX/RX abajo.
+\end{itemize}
+\paso{Usar ultrasonido} (marcada por defecto)
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\leftskip}{-8pt}
+\item Desmarcada: la STM32 no mide el HC-SR04 y la casilla vacía se detecta por \textbf{color} (lee \cc|N|).
+\item Útil si el sensor falla. Antes, comprueba que cada casilla vacía lea \cc|-> N| (sección 5).
+\end{itemize}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[azul]{7 \quad Monitorear el proceso por UART}
+La interfaz va por Wi-Fi, así que COM16 queda libre. En \textbf{otra terminal}, antes de lanzar el trabajo:
+\begin{cmd}
+python tools/serial_tap.py COM16 --wait 1800
+\end{cmd}
+Queda todo en \cc|logs/serial_FECHA.txt|. Qué buscar:\par
+\begin{tabular}{@{}>{\raggedright}p{2.4cm}p{5.6cm}@{}}
+\cc|# MOV ...| & Cada tramo de movimiento\\
+\cc|$ACK| \cc|$EVT| & Respuestas y fases del trabajo\\
+\cc|!! ...| & Comando rechazado o error\\
+\cc|CS malo| & Trama dañada (ruido)\\
+\cc|# reinicio por| & La STM32 se reinició\\
+\raro{} & Ruido en la consola\\
+\end{tabular}\par\smallskip
+\paso{Lo que viaja por MQTT (lo mismo que ve la interfaz)}
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+python tools/mqtt_tap.py --host TU_IP --wait 1800
+\end{cmd}
+\paso{Contadores al terminar} Cerrar el monitor (libera COM16) y:
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+python tools/serial_tap.py COM16 --raw --send "?" --wait 3
+\end{cmd}
+\ok{\cc|ore=0 err=0 desbordes=0| en USART1 y USART2.}\\
+Log de la interfaz: \cc|logs/interfaz_*.txt| (cada TX/RX).\\
+\ojo{para copiar texto de la terminal, selecciona con el mouse: \textbf{Ctrl+C} interrumpe el programa.}
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}[rojo]{8 \quad Cargar firmware (solo cuando se decida)}
+\paso{STM32} (o el botón de carga de VS Code). En PowerShell, el \cc|`| final une las dos líneas.
+\begin{cmd}[basicstyle=\ttfamily\tiny]
+STM32_Programmer_CLI -c port=SWD mode=UR -v -rst `
+  -w "firmware_stm32/iris_stm32/build/Debug/iris_stm32.hex"
+\end{cmd}
+\ok{\cc|Download verified successfully| y en la consola \cc|IRIS STM32 lista|.}
+\paso{ESP32-S3} Arduino IDE: \cc|firmware_esp32/puente_s3|, placa \emph{ESP32S3 Dev Module}.
+Solo si cambió \cc|secretos.h| (Wi-Fi o IP del broker).
+\end{seccion}
+
+% ------------------------------------------------------------------
+\begin{seccion}{9 \quad Si algo falla}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright}p{2.9cm}p{5.1cm}@{}}
+\cc|pulsos: None| / no contesta & No llega nada de la placa: LED de 5\,V, cable J\_DBG (TX$\to$PA10, RX$\to$PA9, GND), número de COM\\
+No abre el COM & Otro programa lo usa, o no es ese número (\cc|--list|)\\
+\cc|getaddrinfo failed| & IP mal escrita (o quedó \cc|TU_IP|)\\
+ESP32 no sale en línea & Cambió la IP: \cc|secretos.h| + cargar ESP32; hotspot encendido\\
+\cc|NOHOME| & Servos sueltos: HOME por la consola\\
+\cc|OCUPADO| & Hay un trabajo o un movimiento: esperar o STOP\\
+\cc|RANGO| & Ángulo fuera de los topes (J3 $\le$ 130°, J4 $\le$ 175°)\\
+\raro{} con 6\,V & Ruido: cable de consola corto y trenzado, quitar el USB de la ESP32\\
+\end{tabular}
+\end{seccion}
+
+\end{multicols}
+\end{document}

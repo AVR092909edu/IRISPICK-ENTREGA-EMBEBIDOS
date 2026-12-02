@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+pc/interfaz/muestreo_succion.db
+
+# Registros de cada sesión (se generan al usar las herramientas)
+logs/*.txt
+logs/*.log
+logs/calibracion_color_B4_muestras.json
+
+# Clave del Wi-Fi: cada quien crea su secretos.h a partir de secretos_ejemplo.h
+firmware_esp32/**/secretos.h
+firmware_esp32/**/build/
+
+# Compilación de la STM32: solo se versiona el binario listo para cargar
+firmware_stm32/iris_stm32/build/*
+!firmware_stm32/iris_stm32/build/Debug/
+firmware_stm32/iris_stm32/build/Debug/*
+!firmware_stm32/iris_stm32/build/Debug/iris_stm32.hex
+!firmware_stm32/iris_stm32/build/Debug/iris_stm32.bin
+!firmware_stm32/iris_stm32/build/Debug/iris_stm32.elf
+
+# KiCad
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+*.lck
+.history/
+
+# Sistema
+Thumbs.db
+desktop.ini
